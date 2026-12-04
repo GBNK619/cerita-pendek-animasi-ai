@@ -1,6 +1,6 @@
 // Cerita Pendek Terbaik untuk Animasi AI: writes the fixed story
 // to entry.txt, exactly as given.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,4 +11,14 @@ const story =
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), story, "utf8");
+
+// Read-back validation: the file on disk must equal the story and stay
+// inside the 1 to 1000 character gate.
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== story) {
+  throw new Error("entry.txt does not match the story");
+}
+if (written.length < 1 || written.length > 1000) {
+  throw new Error(`entry.txt length ${written.length} is outside 1-1000 chars`);
+}
 console.log(`wrote entry.txt (${story.length} chars)`);
